@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Oyunların Oyunu</title>
+<meta name="claude:search" content="Dört şıklı, 15 soruluk Türkçe bilgi yarışması. Sorular kolaydan zora gider, jokerler ve barajlar vardır, 10 milyona kadar oynanır. Karışık ve çıkmış sorular ayrı seçilir. Turkish trivia quiz with lifelines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="stil.css">
+<script src="ayar.js"></script>
+<link rel="preload" as="script" href="sahne.js">
+<link rel="preload" as="script" href="ortak.js">
+<link rel="preload" as="script" href="milyoner-sorular.js">
+<link rel="preload" as="script" href="cikmis-sorular.js">
+<link rel="preload" as="script" href="dostlar.js">
+<link rel="preload" as="script" href="milyoner.js">
+</head>
+<body data-ekran="milyoner">
+
+<!-- Milyoner -->
+<div class="ekran" id="milyoner">
+<main id="m-app">
+  <div class="sahne" data-sahne="oyun" aria-hidden="true"></div>
+  <section id="m-giris" class="giris">
+    <a class="geri ayarla" href="#ayarlar">Ayarlar</a>
+    <div class="adalik" data-sahne="ada_milyoner" aria-hidden="true"></div>
+    <div class="metin">
+    <h1>Milyoner</h1>
+    <button class="bas surdur" id="m-surdur" hidden><span>Devam et</span><small id="m-sur-bilgi"></small></button>
+    <div class="modlar">
+      <button class="bas" id="m-basla" disabled><span>Karışık sorular</span><small id="m-kar-bilgi">Hazırlanıyor…</small></button>
+      <button class="bas iki" id="m-cikmis" disabled><span>Çıkmış sorular</span><small id="m-cik-bilgi">Hazırlanıyor…</small></button>
+    </div>
+    <label class="ayar"><input type="checkbox" id="m-tek"><span>Tek dokunuşla cevapla</span><small>“Son kararın mı?” diye sormaz</small></label>
+    <details class="nasil"><summary>Nasıl oynanır?</summary><ul class="rules">
+      <li><b>15 soru, 10 milyon</b>Sorular kolaydan zora gider. İstediğin soruda çekilip paranı alırsın.</li>
+      <li><b>İki baraj</b>5. soruda 20 bin, 10. soruda 300 bin garanti olur. Yanlışta son baraja düşersin.</li>
+      <li><b>Dört joker</b>Yarı yarıya, telefon ve seyirci baştan var. Çift cevap 10. sorudan sonra açılır.</li>
+      <li><b>Süre</b>İlk 2 soruda 15, sonraki 5 soruda 45 saniye. 8. sorudan itibaren süre yok. Süren biterse o ana kadarki paran sende kalır.</li>
+    </ul></details>
+    <p id="m-kalan"></p>
+    <button class="btn q" id="m-sifirla" hidden>Karışık soruları baştan karıştır</button>
+    <button class="btn q" id="m-csifirla" hidden>Çıkmış soruları baştan karıştır</button>
+    </div>
+  </section>
+
+  <section id="m-oyun" hidden>
+    <div id="m-saha">
+      <div class="bar">
+        <div><small id="m-no"></small><b id="m-odul"></b></div>
+        <div id="m-sure" role="timer"><i></i><b></b></div>
+        <div class="tools">
+          <button data-ses aria-label="Ses"></button>
+          <button id="m-dur-ac" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+        </div>
+      </div>
+      <ol id="m-serit" aria-hidden="true"></ol>
+      <div id="m-kart"><span id="m-konu"></span><p id="m-soru"></p></div>
+      <div id="m-siklar"></div>
+      <div id="m-alt"><p id="m-not" role="status"></p><div id="m-jok"></div><div id="m-karar"></div></div>
+    </div>
+    <ol id="m-agac" aria-label="Para ağacı"></ol>
+  </section>
+
+  <section id="m-son" hidden>
+    <header>
+      <h2 id="m-hukum"></h2>
+      <p id="m-para"></p>
+      <p id="m-ozet"></p>
+      <div class="yan"><button class="btn" id="m-yine">Yeniden oyna</button><button class="btn q" id="m-ana">Ana ekran</button></div>
+    </header>
+    <article id="m-acik" hidden>
+      <h3 id="m-acik-bas"></h3>
+      <p id="m-acik-soru"></p>
+      <dl><div class="d"><dt>Doğru cevap</dt><dd id="m-acik-d"></dd></div><div class="y" id="m-acik-yk"><dt>Senin cevabın</dt><dd id="m-acik-y"></dd></div></dl>
+      <p id="m-acik-metin" aria-live="polite"></p>
+      <button class="btn q" id="m-acik-yine" hidden>Açıklamayı yeniden iste</button>
+      <small id="m-acik-kim" hidden>Açıklamayı Claude yazdı, hata yapabilir.</small>
+    </article>
+    <details class="nasil"><summary>Bütün sorular ve cevaplar</summary><ol id="m-liste"></ol></details>
+  </section>
+</main>
+<div id="m-tel" role="dialog" aria-label="Telefon jokeri" hidden></div>
+<div id="m-dur" class="dur" hidden>
+  <h2>Oyun durdu</h2>
+  <p>Süre işlemiyor, soru da bu yüzden gizli.</p>
+  <button class="btn" id="m-devam">Devam et</button>
+  <button class="btn q" id="m-bastan">Baştan başla</button>
+  <a class="geri ayarla" href="#ayarlar">Ayarlar</a>
+  <button class="geri" id="m-cikis">Ana ekrana dön</button>
+</div>
+</div>
+
+<!-- Ayarlar -->
+<div class="ekran" id="ayarlar" hidden>
+  <header><a class="geri" href="#milyoner" data-don>Geri</a><h1>Ayarlar</h1></header>
+  <div id="a-govde"></div>
+</div>
+
+<div id="yuk"><p class="bekle">Oyun hazırlanıyor…</p><p class="hata">Oyun yüklenemedi. Bağlantını kontrol edip yeniden dene.</p><button class="btn hata" id="yuk-yine">Yeniden dene</button></div>
+
+<script src="sahne.js"></script>
+<script src="ortak.js"></script>
+<script>baslat();</script>
+</body>
+</html>
