@@ -3,6 +3,17 @@
 Öneridir; aşamalar kullanıcı onayıyla başlar. İş bitince ana yönetici günceller. Boyut: K küçük, O orta, B büyük (önce plan ve onay).
 
 ## 1. Sağlam zemin
+
+Oyunu etkileyen hatalar (ilk test ve inceleme turunda bulundu):
+- [ ] K: Klavyede yanlış şık seçip yarı yarıyaya basınca silinen şık seçili kalıyor ve son karar olabiliyor (`joker`, `onayla`)
+- [ ] O: Biten oyun ikinci sekmede sürdürülebiliyor, eski sekme yeni yarım oyunun kaydını silebiliyor (`sakla`)
+- [ ] K: "Sonraki soru"ya çift tıklama, aynı yerde beliren Seyirci jokerini harcıyor
+- [ ] K: Duraklat tuşu Enter yapılınca oyun duraklamıyor
+- [ ] K: Havuz oyun ortasında biterse karışık oyun kilitleniyor (iki sekmeyle olur)
+- [ ] K: 320×568'de 15. sorunun ödülünü "Süresiz" kutusu örtüyor
+- [ ] K: Bozuk `mil.oyun` kaydında telefon jokeri boş açılıyor; iki sekmede ayarlar birbirini eziyor; Sakin temada telefon rehberi yazısı 4,38:1
+
+Diğer işler:
 - [ ] K: Claude dışında bitiş ekranında hep "Açıklama şu an alınamıyor" ve işe yaramayan "yeniden iste" düğmesi çıkıyor; `window.claude` yoksa bu bölüm gizlensin
 - [ ] K: "Baştan başla" sorusuz sualsiz süren oyunu siliyor; onay sorulsun
 - [ ] K: Sekme başlığı hâlâ "Oyunların Oyunu"; oyunun adıyla değişsin, site simgesi eklensin
