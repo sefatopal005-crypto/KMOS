@@ -15,7 +15,7 @@ const AGIR = {X:1.9, G:1.5, S:2.1, D:.6, E:.25};
 const DOGRU = ['Doğru!', 'Aynen öyle!', 'Bildin!', 'Tam isabet!', 'Harika!', 'Kesinlikle!', 'İşte bu!'];
 
 /* mod: karisik (ana havuz) ya da cikmis (yarışmada çıkmış sorular); iki havuz hiç karışmaz */
-const yeni = (mod = 'karisik') => ({mod, asama:'giris', i:0, soru:null, sira:[], sol:0, oku:0, kilit:0, oto:0, secAn:0, dost:[], kes:[], oy:null, sec:null, cift:false, kacan:[], jok:{yari:1, tel:1, sey:1, cift:1}, konular:[], tel:null, cekil:false, not:'', son:null, para:0, log:[], durdu:false, rek:false});
+const yeni = (mod = 'karisik') => ({mod, no:'', surum:0, asama:'giris', i:0, soru:null, sira:[], sol:0, oku:0, kilit:0, oto:0, secAn:0, dost:[], kes:[], oy:null, sec:null, cift:false, kacan:[], jok:{yari:1, tel:1, sey:1, cift:1}, konular:[], tel:null, cekil:false, not:'', son:null, para:0, log:[], durdu:false, rek:false});
 let O = yeni(), tek = yerel.get('mil.tek', false);
 const M = Kayit('mil.', 'milyoner', () => { if (O.asama === 'giris') ciz(); });
 
@@ -64,14 +64,16 @@ async function basla(mod){
   if (bekle) return;
   const d = $(mod === 'cikmis' ? 'm-cikmis' : 'm-basla');
   bekle = true; d.classList.add('dn'); tone([262,0,.2],[330,.16,.2],[392,.32,.2],[523,.48,.5]);
-  await Promise.all([M.hazir(), C.hazir()]); yerel.sil('mil.oyun');
-  bekle = false; d.classList.remove('dn'); secimde = false; O = yeni(mod); O.dost = rehber();
+  await Promise.all([M.hazir(), C.hazir()]); bitti(yerel.get('mil.oyun', null)?.no); bitti(O.no); yerel.sil('mil.oyun');
+  bekle = false; d.classList.remove('dn'); secimde = false; O = yeni(mod); O.no = Date.now().toString(36) + rnd(1e6).toString(36); O.dost = rehber();
   if (mod === 'cikmis' ? cikan(0).length : kalanlar().length >= ODUL.length) sor(0); else ciz();
 }
+let soruAn = -1000;
+const erken = () => performance.now() - soruAn < 350;      // soru yeni geldi: önceki düğmeye çift tıklama şıkka ya da jokere düşmesin
 function sor(i){
   const cik = O.mod === 'cikmis', K = cik ? C : M, q = cik ? secCikan(i) : sec(i + 1);
   Object.assign(O, {asama:'sor', i, soru:q, sira:karis([0,1,2,3]), sol:sureOf(i), oku:900 + q.s.length * 25, kes:[], oy:null, sec:null, cift:false, kacan:[], tel:null, cekil:false, not:''});
-  O.konular.push(q.kon); K.gor.add(q.id); ciz(); canlan(); setTimeout(K.kaydet, 0);      // önce ekran, sonra kayıt
+  O.konular.push(q.kon); K.gor.add(q.id); soruAn = performance.now(); ciz(); canlan(); setTimeout(K.kaydet, 0);      // önce ekran, sonra kayıt
 }
 function isaretle(k){
   if (O.asama !== 'sor' || O.durdu || O.tel || !acik().includes(k)) return;
@@ -82,7 +84,7 @@ function isaretle(k){
   tone([440,0,.08]); ciz();
 }
 function onayla(){
-  if (O.asama !== 'sor' || O.sec === null) return;
+  if (O.asama !== 'sor' || !acik().includes(O.sec)) return;
   O.asama = 'kilit'; O.kilit = O.i < 5 ? 150 : O.i < 10 ? 300 : 600; O.not = ''; tone([147,0,.4,'sine']); ciz();
 }
 function acikla(){
@@ -90,7 +92,7 @@ function acikla(){
   if (dogruMu(O.sec)){
     O.para = ODUL[i]; tone([523,0,.14],[659,.11,.14],[784,.22,.14],[1047,.33,.4]);
     if (i === SON) return bitir('zirve', ODUL[i]);
-    if (O.mod === 'cikmis' && !cikan(i + 1).length) return bitir('bitti', ODUL[i]);
+    if (O.mod === 'cikmis' ? !cikan(i + 1).length : !kalanlar().length) return bitir('bitti', ODUL[i]);
     kaydaGec(true); O.asama = 'sonuc'; O.oto = BARAJ.includes(i) ? 1400 : tek ? 500 : 650;
     O.not = `${biri(DOGRU)} ${tl(ODUL[i])}` + (BARAJ.includes(i) ? ' artık garanti.' : '') + (i === 9 ? ' Çift cevap jokerin açıldı.' : '');
     return ciz();
@@ -103,7 +105,7 @@ function acikla(){
 }
 function kaydaGec(ok){ O.log.push({s:O.soru.s, d:O.soru.sik[0], c:O.sec === null ? '' : metin(O.sec), ok, no:O.i}); }
 function bitir(nasil, para){
-  O.son = nasil; O.para = para; kaydaGec(nasil === 'zirve' || nasil === 'bitti'); O.asama = 'sonuc'; O.cekil = false; O.tel = null;
+  O.son = nasil; O.para = para; bitti(O.no); kaydaGec(nasil === 'zirve' || nasil === 'bitti'); O.asama = 'sonuc'; O.cekil = false; O.tel = null;
   const d = O.soru.sik[0];
   O.not = nasil === 'zirve' ? `Doğru! ${tl(para)} senin!` : nasil === 'bitti' ? `Doğru! Elimizdeki sorular burada bitti, ${tl(para)} senin!` : nasil === 'cekil' ? `${tl(para)} ile çekildin. Doğru cevap: ${d}` : nasil === 'sure' ? `Süre doldu. Doğru cevap: ${d}` : `Yanlış. Doğru cevap: ${d}`;
   O.oto = 0; O.rek = para > (M.rekor ?? 0); if (M.rekor === null || para > M.rekor) M.rekor = para;
@@ -116,14 +118,14 @@ function ileri(){
 }
 const cekilebilir = () => O.asama === 'sor' && O.i > 0 && !O.cift;
 const akiyor = () => O.asama === 'sor' || O.asama === 'kilit' || (O.asama === 'sonuc' && O.oto > 0);
-function dur(on){ if (on && !akiyor() && O.asama !== 'sonuc') return; O.durdu = on; ciz(); if (on) $('m-devam').focus(); }
+function dur(on){ if (on && !akiyor() && O.asama !== 'sonuc') return; if (!on) tazele(); O.durdu = on && suruyor(); ciz(); if (on) $('m-devam').focus(); }
 
 /* Jokerler */
 const jokerAcik = j => O.asama === 'sor' && O.jok[j] && !O.cift && !O.tel && (j !== 'cift' || O.i > 9) && (j !== 'yari' || acik().length === 4);
 function joker(j){
   if (O.durdu || !jokerAcik(j)) return;
   O.cekil = false; tone([660,0,.1],[880,.1,.16]);
-  if (j === 'yari'){ O.jok.yari = 0; O.kes = karis([0,1,2,3].filter(k => !dogruMu(k))).slice(0, 2); O.not = 'İki yanlış şık silindi.'; }
+  if (j === 'yari'){ O.jok.yari = 0; O.kes = karis([0,1,2,3].filter(k => !dogruMu(k))).slice(0, 2); if (O.kes.includes(O.sec)) O.sec = null; O.not = 'İki yanlış şık silindi.'; }
   if (j === 'sey'){ O.jok.sey = 0; O.oy = oyla(); O.not = Math.max(...O.oy) >= (acik().length > 2 ? 50 : 60) ? 'Seyirci büyük ölçüde emin.' : 'Seyirci kararsız, oylar yakın.'; }
   if (j === 'cift'){ O.jok.cift = 0; O.cift = true; O.not = 'İki cevap hakkın var. Bu soruda çekilemez, başka joker kullanamazsın.'; }
   if (j === 'tel') O.tel = {kim:null, t:30000};
@@ -178,7 +180,7 @@ const nabiz = Nabiz('milyoner', 50, dt => {
 });
 
 /* Yarım oyun varken de girişte seçim ekranı çıkar; oyun orada bekler */
-let secimde = false;
+let secimde = false, silinsin = 0;      // silinsin: “Baştan başla”ya ilk basış anı, ikincisi onaydır
 const suruyor = () => ['sor', 'kilit', 'sonuc'].includes(O.asama);
 /* Çizim */
 const SIM = {
@@ -192,6 +194,8 @@ const ADI = {yari:'Yarı yarıya', tel:'Telefon', sey:'Seyirci', cift:'Çift cev
 function ciz(){
   const a = secimde ? 'giris' : O.asama;
   $('m-giris').hidden = a !== 'giris'; $('m-oyun').hidden = a === 'giris' || a === 'bitti'; $('m-son').hidden = a !== 'bitti';
+  if (secimde || !O.durdu) silinsin = 0;
+  yaz($('m-dur-bilgi'), silinsin ? 'Bu oyun silinecek, gördüğün sorular geri gelmeyecek.' : 'Süre işlemiyor, soru da bu yüzden gizli.'); yaz($('m-bastan'), silinsin ? 'Evet, baştan başla' : 'Baştan başla');
   $('m-dur').hidden = secimde || !O.durdu; $('m-app').inert = !secimde && (O.durdu || !!O.tel); $('m-surdur').hidden = !secimde;
   $('m-app').style.setProperty('--fl', a === 'giris' ? '13%' : a === 'bitti' ? '0%' : '114px');
   if (a === 'giris'){
@@ -211,7 +215,27 @@ function ciz(){
 }
 const akis = () => nabiz(Ekran.simdi === 'milyoner' && !secimde && !O.durdu && akiyor(), !secimde && !O.durdu && O.asama !== 'giris' && O.asama !== 'bitti');
 /* Yarım kalan oyun cihazda durur: sayfa yenilense de duraklatılmış olarak sürer */
-const sakla = () => { if (['sor', 'kilit', 'sonuc'].includes(O.asama)) yerel.set('mil.oyun', O); else if (O.asama === 'bitti') yerel.sil('mil.oyun'); };
+/* Oyun birkaç sekmede açık olabilir. Her oyunun numarası (no), her kaydın sırası (surum) vardır: geride kalan sekme
+   ilerlemiş kaydın ya da başka oyunun üzerine yazmaz, biten oyun da başka sekmede sürmez. */
+const bitenler = () => yerel.dizi('mil.biten');
+function bitti(no){ if (no && !bitenler().includes(no)) yerel.set('mil.biten', [no, ...bitenler()].slice(0, 20)); }
+const baskaYerdeBitti = () => suruyor() && !O.son && !!O.no && bitenler().includes(O.no);
+const ilerlemis = d => d && d.no === O.no && d.surum > O.surum;
+function sakla(){
+  if (O.asama === 'giris') return;
+  const d = yerel.get('mil.oyun', null);
+  if (O.asama === 'bitti'){ if (d?.no === O.no) yerel.sil('mil.oyun'); return; }
+  if (baskaYerdeBitti() || (d && ((d.no && d.no !== O.no) || ilerlemis(d)))) return;
+  O.surum++; yerel.set('mil.oyun', O);
+}
+function tazele(){      // sürdürmeden önce: öteki sekme ne yaptı?
+  const d = yerel.get('mil.oyun', null);
+  if (baskaYerdeBitti()) O = yeni(); else if (ilerlemis(d)) geriAl(d);
+}
+addEventListener('storage', e => {
+  if (e.key === 'mil.biten' && baskaYerdeBitti()){ O = yeni(); secimde = false; if (Ekran.simdi === 'milyoner') ciz(); }
+  else if (e.key === 'mil.oyun' && akiyor() && !O.durdu && ilerlemis(yerel.get('mil.oyun', null))) dur(true);
+});
 /* Oyun ekranının parçaları bir kez kurulur, sonra yalnızca değişen yerlere dokunulur */
 $('m-serit').innerHTML = ODUL.map((_, k) => `<li>${k + 1}</li>`).join('');
 $('m-agac').innerHTML = ODUL.map((o, k) => `<li><span>${k + 1}</span><b>${tl(o)}</b></li>`).reverse().join('');
@@ -288,8 +312,8 @@ const ACIK = 'mil.aciklama';
 let acikNo = 0, acikKes = null, acikSoru = null;
 const acikAd = () => (O.mod === 'cikmis' ? 'c' : 'k') + O.soru.id;
 const acikKayit = () => { const k = yerel.get(ACIK, {}); return typeof k === 'object' && !Array.isArray(k) ? k : {}; };
-function acikDur(metin, durum){      // durum: yaz (geliyor), tamam, hata
-  $('m-acik-metin').textContent = metin; $('m-acik').dataset.durum = durum;
+function acikDur(metin, durum){      // durum: yaz (geliyor), tamam, hata, yok (Claude dışında)
+  $('m-acik-metin').textContent = metin; $('m-acik-metin').hidden = durum === 'yok'; $('m-acik').dataset.durum = durum;
   $('m-acik-yine').hidden = durum !== 'hata'; $('m-acik-kim').hidden = durum !== 'tamam'; Sigdir.yap($('m-son'), O, 2);
 }
 function cizAcik(){
@@ -308,11 +332,12 @@ async function iste(verilen){
   acikKes?.abort(); acikKes = new AbortController();
   $('m-acik-yine').onclick = () => iste(verilen);
   if (typeof hazir === 'string') return acikDur(hazir, 'tamam');
+  if (!window.claude?.use) return acikDur('', 'yok');      // açıklamayı yazacak kimse yok, boş söz verme
   acikDur('Açıklama hazırlanıyor…', 'yaz');
   const q = O.soru, bizim = () => no === acikNo;
   try {
     const sor = await window.claude?.use?.('sample'); if (!bizim()) return;
-    if (!sor) return acikDur('Açıklama şu an alınamıyor.', 'hata');
+    if (!sor) return acikDur('', 'yok');
     const istem = `Bir bilgi yarışması oyuncusuna, oyununun bittiği soruyu Türkçe açıkla.
 Soru: ${q.s}
 Şıklar: ${O.sira.map(n => q.sik[n]).join(' / ')}
@@ -332,26 +357,27 @@ Emin olmadığın ayrıntıyı yazma. Oyundaki cevabın yanlış olduğunu düş
 }
 
 /* Olaylar */
-$('m-basla').onclick = () => basla('karisik'); $('m-cikmis').onclick = () => basla('cikmis'); $('m-surdur').onclick = () => { secimde = false; O.durdu = false; ciz(); };
+$('m-basla').onclick = () => basla('karisik'); $('m-cikmis').onclick = () => basla('cikmis'); $('m-surdur').onclick = () => { secimde = false; tazele(); O.durdu = false; ciz(); };
 $('m-ana').onclick = $('m-cikis').onclick = () => { const e = Ekran.oyun.milyoner; e.cik(); e.gir(); scrollTo(0, 0); };
 $('m-csifirla').onclick = () => { C.sifirla(); ciz(); };
 $('m-yine').onclick = () => { if (O.mod === 'cikmis' && !cikan(0).length){ O = yeni(); ciz(); scrollTo(0, 0); } else basla(O.mod); }; $('m-sifirla').onclick = () => { M.sifirla(); ciz(); };
-$('m-siklar').onclick = e => { const b = e.target.closest('button'); if (b) isaretle(+b.dataset.k); };
+$('m-siklar').onclick = e => { const b = e.target.closest('button'); if (b && !erken()) isaretle(+b.dataset.k); };
 const DUGME = {'m-ileri':ileri, 'm-evet':onayla, 'm-degis'(){ O.sec = null; ciz(); }, 'm-cek'(){ if (cekilebilir()){ O.cekil = true; ciz(); } }, 'm-cik'(){ O.sec = null; bitir('cekil', kazanc(O.i)); }, 'm-kal'(){ O.cekil = false; ciz(); }};
-$('m-alt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || O.durdu) return; b.dataset.j ? joker(b.dataset.j) : DUGME[b.id]?.(); });
+$('m-alt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || O.durdu || erken()) return; b.dataset.j ? joker(b.dataset.j) : DUGME[b.id]?.(); });
 $('m-kart').onclick = $('m-not').onclick = () => { if (O.asama === 'sonuc') ileri(); };
 addEventListener('mil-tek', () => { tek = yerel.get('mil.tek', false); $('m-tek').checked = tek; }); $('m-tek').checked = tek; $('m-tek').onchange = e => { tek = e.target.checked; yerel.set('mil.tek', tek); };
 $('m-tel').onclick = e => { const d = e.target.closest('[data-d]'); if (d) ara(+d.dataset.d); else if (e.target.closest('[data-sec]')){ const k = O.tel?.k ?? null; kapat(); if (k !== null && O.asama === 'sor'){ O.sec = k; O.secAn = performance.now(); ciz(); } } else if (e.target.closest('[data-x]')) kapat(); };
-$('m-bastan').onclick = () => basla(O.mod); $('m-dur-ac').onclick = () => dur(true); $('m-devam').onclick = () => dur(false);
+$('m-bastan').onclick = () => { const s = performance.now(); if (!silinsin){ silinsin = s; ciz(); } else if (s - silinsin > 350) basla(O.mod); }; $('m-dur-ac').onclick = () => dur(true); $('m-devam').onclick = () => dur(false);
 document.addEventListener('visibilitychange', () => { if (document.hidden && Ekran.simdi === 'milyoner' && akiyor()) dur(true); else akis(); if (document.hidden) sakla(); });
 addEventListener('pagehide', sakla);
 document.addEventListener('keydown', e => {
   if (secimde || Ekran.simdi !== 'milyoner' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  const y = Ayar.eylem('milyoner', e);
-  if (y === 'durdur') return O.tel && !O.durdu ? kapat() : dur(!O.durdu);
+  const y = Ayar.eylem('milyoner', e), dugmede = ['Enter', ' '].includes(e.key) && e.target.closest?.('button,a,input');
+  if (y === 'durdur' && O.durdu && dugmede) return;      // duraklat tuşu Enter ya da Boşluk ise odaktaki düğme çalışsın
+  if (y === 'durdur') return e.preventDefault(), O.tel && !O.durdu ? kapat() : dur(!O.durdu);
   if (O.durdu || O.tel) return;
   if (y === 'onay'){
-    if (e.target.closest?.('button,a,input')) return;
+    if (dugmede) return;
     e.preventDefault();
     if (O.asama === 'sonuc') ileri(); else if (O.cekil) DUGME['m-cik'](); else if (O.sec !== null) onayla();
   } else if ('abcd'.includes(y)) isaretle('abcd'.indexOf(y));
@@ -364,7 +390,7 @@ const saglam = d => d && ['oku', 'sor', 'kilit', 'sonuc', 'bitti'].includes(d.as
   && (d.asama !== 'kilit' || d.sec !== null);
 function geriAl(d){
   if (!saglam(d)) return;
-  O = {...yeni(), ...d, secAn:0}; if (O.asama === 'oku') O.asama = 'sor'; if (!O.dost.length) O.dost = [0, 1, 2]; if (akiyor()) O.durdu = true;
+  O = {...yeni(), ...d, secAn:0}; if (!O.no) O.no = 'eski' + O.soru.id; if (O.asama === 'oku') O.asama = 'sor'; if (O.dost.length !== 3 || !O.dost.every(n => DOST[n])) O.dost = [0, 1, 2]; if (O.tel && O.tel.kim !== null && !DOST[O.tel.kim]) O.tel = null; if (akiyor()) O.durdu = true;
 }
 geriAl(yerel.get('mil.oyun', null));
 Ekran.ekle('milyoner', {ciz, gir(){ secimde = suruyor(); ciz(); }, cik(){ if (O.asama === 'bitti') O = yeni(); else if (!secimde && akiyor()) dur(true); }, durum: () => O, yukle: geriAl});

@@ -5,19 +5,19 @@
 ## 1. Sağlam zemin
 
 Oyunu etkileyen hatalar (ilk test ve inceleme turunda bulundu):
-- [ ] K: Klavyede yanlış şık seçip yarı yarıyaya basınca silinen şık seçili kalıyor ve son karar olabiliyor (`joker`, `onayla`)
-- [ ] O: Biten oyun ikinci sekmede sürdürülebiliyor, eski sekme yeni yarım oyunun kaydını silebiliyor (`sakla`)
-- [ ] K: "Sonraki soru"ya çift tıklama, aynı yerde beliren Seyirci jokerini harcıyor
-- [ ] K: Duraklat tuşu Enter yapılınca oyun duraklamıyor
-- [ ] K: Havuz oyun ortasında biterse karışık oyun kilitleniyor (iki sekmeyle olur)
-- [ ] K: 320×568'de 15. sorunun ödülünü "Süresiz" kutusu örtüyor
-- [ ] K: Bozuk `mil.oyun` kaydında telefon jokeri boş açılıyor; iki sekmede ayarlar birbirini eziyor; Sakin temada telefon rehberi yazısı 4,38:1
+- [x] K: Klavyede yanlış şık seçip yarı yarıyaya basınca silinen şık seçili kalıyor ve son karar olabiliyor (`joker`, `onayla`)
+- [x] O: Biten oyun ikinci sekmede sürdürülebiliyor, eski sekme yeni yarım oyunun kaydını silebiliyor (`sakla`)
+- [x] K: "Sonraki soru"ya çift tıklama, aynı yerde beliren Seyirci jokerini harcıyor
+- [x] K: Duraklat tuşu Enter yapılınca oyun duraklamıyor
+- [x] K: Havuz oyun ortasında biterse karışık oyun kilitleniyor (iki sekmeyle olur)
+- [x] K: 320×568'de 15. sorunun ödülünü "Süresiz" kutusu örtüyor
+- [x] K: Bozuk `mil.oyun` kaydında telefon jokeri boş açılıyor; iki sekmede ayarlar birbirini eziyor; Sakin temada telefon rehberi yazısı 4,38:1
 
 Diğer işler:
-- [ ] K: Claude dışında bitiş ekranında hep "Açıklama şu an alınamıyor" ve işe yaramayan "yeniden iste" düğmesi çıkıyor; `window.claude` yoksa bu bölüm gizlensin
-- [ ] K: "Baştan başla" sorusuz sualsiz süren oyunu siliyor; onay sorulsun
-- [ ] K: Sekme başlığı hâlâ "Oyunların Oyunu"; oyunun adıyla değişsin, site simgesi eklensin
-- [ ] O: Tekrarlanabilir otomatik test (tam oyun, ekran boyutları, soru dosyası denetimi) ve GitHub Actions
+- [x] K: Claude dışında bitiş ekranında hep "Açıklama şu an alınamıyor" ve işe yaramayan "yeniden iste" düğmesi çıkıyor; `window.claude` yoksa bu bölüm gizlensin
+- [x] K: "Baştan başla" sorusuz sualsiz süren oyunu siliyor; onay sorulsun
+- [x] K: Sekme başlığı hâlâ "Oyunların Oyunu"; oyunun adıyla değişsin, site simgesi eklensin
+- [x] O: Tekrarlanabilir otomatik test (tam oyun, ekran boyutları, soru dosyası denetimi) ve GitHub Actions
 - [ ] O: Eski oyunlardan kalan kullanılmayan kod temizlensin (`#oyunlar`, `#say`, `.h` kutuları; `ari`, `petek`, `CICEK`, `cali`, `minik`, `kaya`)
 
 ## 2. Oynanış ve erişilebilirlik

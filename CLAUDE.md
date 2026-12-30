@@ -5,7 +5,7 @@ Kullanıcıyla Türkçe konuş. Bu dosyayı ana oturum da uzman ajanlar da okur.
 ## Proje
 
 Dört şıklı, 15 soruluk Türkçe bilgi yarışması. Düz HTML, CSS ve JavaScript: derleme, paket, çerçeve ve modül sistemi yok. Bağımlılık ekleme.
-Çalıştırma: `python3 -m http.server 8000`.
+Çalıştırma: `python3 -m http.server 8000`. Test: `node --test testler/*.test.js` (her değişiklikten sonra; GitHub Actions da çalıştırır).
 
 | Dosya | Sorumluluk |
 |---|---|
@@ -25,6 +25,7 @@ Akış: `giris → sor → kilit → sonuc → (sor | bitti)`. `O.asama` değiş
 - Dosyalar klasik betiktir ve genel adları paylaşır. Yükleme sırası önemlidir (`PARCA`, `index.html`).
 - Kayıt anahtarları (`mil.*`, `cik.*`, `ayar`) ve `Kayit` alanları oyuncuların verisidir. Biçimi değişirse eski kayıt okunmaya devam etmeli.
 - Soru satırı `id|sıra|konu|soru|doğru|yanlış|yanlış|yanlış`, tam 8 alan. Numaralar değişmez, yeni soru sona yeni numarayla eklenir. İki havuz karışmaz.
+- Aynı anda tek yarım oyun yaşar: `mil.oyun` kaydında `no` ve `surum`, bitenler `mil.biten` içinde. Kayda yalnızca `sakla()` yazar.
 - Görülen soru, oyuncu sıfırlamadıkça geri gelmez.
 - Oyun ekranı 320×568'den 1920×1080'e kadar kaydırma çubuğu çıkarmaz. Ayarlar ve bitiş ekranı kayabilir.
 - `window.claude` (hesap eşitleme, açıklama) yalnızca Claude içinde vardır; yokken oyun eksiksiz çalışmalı.

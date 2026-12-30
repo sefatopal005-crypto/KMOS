@@ -60,3 +60,5 @@ const Ayar = {
   }
 };
 Ayar.uygula();
+// Ayar başka sekmede değiştiyse burada da değişsin, yoksa sonraki kayıt onu eskisiyle ezer
+addEventListener('storage', e => { if (e.key === 'ayar'){ Ayar.v = ayarOku(); Ayar.uygula(); Ayar.dinleyen.forEach(f => f('ses')); } });

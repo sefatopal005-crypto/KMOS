@@ -30,6 +30,13 @@ Sonra tarayıcıda http://localhost:8000 adresine git.
 
 Soru satırı: `id|sıra|konu|soru|doğru cevap|yanlış|yanlış|yanlış`
 
+## Testler
+
+Oyunun kendisi kurulum istemez; testler Node.js ve Playwright kullanır:
+
+    npm install --no-save playwright && npx playwright install chromium
+    node --test testler/*.test.js
+
 ## Notlar
 
 - Kayıtlar tarayıcıda tutulur. Hesaplar arası eşitleme ve oyun sonundaki açıklama yalnızca Claude içinde çalışır.

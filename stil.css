@@ -143,7 +143,6 @@ main:has(:is(#m-oyun):not([hidden])) .deniz{display:none}main:has(:is(#m-oyun):n
 .nasil[open]>summary{margin-bottom:12px}@media(max-width:700px){.nasil>summary{margin-inline:auto}}
 @media(min-width:701px) and (min-height:641px){.giris .nasil[open]>summary{display:none}}
 
-@media(max-width:380px){#m-saha .bar{gap:6px}#m-sure{min-width:64px;padding-inline:9px}#m-sure.yok b{font-size:calc(14px*var(--y));line-height:2.4}#m-saha .bar>div:first-child{padding-inline:10px}#m-saha .tools{gap:5px}#m-saha .tools>*{width:42px}}
 
 /* ---- Oyun girişleri ---- */
 .giris{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:16px clamp(24px,4vw,60px);align-items:center;max-width:1060px}.giris>.geri{grid-column:1/-1}
@@ -290,6 +289,9 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;font-wei
 @media(max-width:700px){#m-son{gap:14px;padding-block:18px}#m-son header{gap:10px}#m-para{font-size:clamp(28px,8vw,40px);padding:7px 22px 9px}#m-ozet{padding:7px 16px;font-size:calc(16px*var(--y));line-height:1.35}#m-acik{padding:13px 15px 15px;gap:8px}#m-acik-soru{font-size:calc(18px*var(--y))}#m-acik dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}#m-acik dl:has([hidden]){grid-template-columns:1fr}#m-acik dl div{padding:6px 10px 8px}#m-acik dd{font-size:calc(16px*var(--y));overflow-wrap:anywhere}#m-acik-metin{line-height:1.45;font-size:calc(16px*var(--y))}}
 @media(max-width:700px){#m-son:is([data-sik="1"],[data-sik="2"]){gap:10px;padding-block:12px}#m-son:is([data-sik="1"],[data-sik="2"]) header{gap:8px}#m-son:is([data-sik="1"],[data-sik="2"]) h2{font-size:24px}#m-son:is([data-sik="1"],[data-sik="2"]) #m-para{font-size:26px;padding:4px 18px 6px;box-shadow:0 5px 0 var(--anal)}#m-son:is([data-sik="1"],[data-sik="2"]) .btn{min-height:44px;padding-block:5px}#m-son:is([data-sik="1"],[data-sik="2"]) #m-ozet{font-size:15px;line-height:1.28}
 #m-son[data-sik="2"]{--y:1}#m-son[data-sik="2"] #m-acik-bas{display:none}#m-son[data-sik="2"] #m-acik{padding:10px 12px 12px;gap:6px}#m-son[data-sik="2"] #m-acik-soru{font-size:16px;line-height:1.22}#m-son[data-sik="2"] #m-acik dd{font-size:15px;line-height:1.18}#m-son[data-sik="2"] #m-acik-metin{font-size:15px;line-height:1.38;min-height:0}}
+:root[data-tema=sakin] .konu-bilgi b{color:#FFE68A}
+/* Dar telefon: en uzun ödül “Süresiz” kutusunun altında kalmasın */
+@media(max-width:380px){#m-oyun{padding-inline:10px}#m-saha .bar{grid-template-columns:1fr auto auto;gap:6px}#m-sure{min-width:64px;padding-inline:9px}#m-sure.yok{min-width:0;padding-inline:7px}#m-sure.yok b{font-size:13px;line-height:2.4}#m-saha .bar>div:first-child{padding-inline:8px}#m-odul{font-size:15px}#m-saha .tools{gap:5px}#m-saha .tools>*{width:44px}#m-son .yan{flex-wrap:nowrap;justify-content:center}#m-son .yan .btn{padding-inline:14px}}
 /* ---- Hareket ve kontrast ---- */
 :root[data-hareket=az] :is(*,*::before,*::after),:root[data-hareket=kapali] :is(*,*::before,*::after){animation:none!important}:root[data-hareket=kapali] :is(*,*::before,*::after){transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
