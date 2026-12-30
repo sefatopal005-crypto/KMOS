@@ -118,7 +118,7 @@ function ileri(){
 }
 const cekilebilir = () => O.asama === 'sor' && O.i > 0 && !O.cift;
 const akiyor = () => O.asama === 'sor' || O.asama === 'kilit' || (O.asama === 'sonuc' && O.oto > 0);
-function dur(on){ if (on && !akiyor() && O.asama !== 'sonuc') return; if (!on) tazele(); O.durdu = on && suruyor(); ciz(); if (on) $('m-devam').focus(); }
+function dur(on){ if (on && !akiyor() && O.asama !== 'sonuc') return; on ? sakla() : tazele(); O.durdu = on && suruyor(); ciz(); if (on) $('m-devam').focus(); }
 
 /* Jokerler */
 const jokerAcik = j => O.asama === 'sor' && O.jok[j] && !O.cift && !O.tel && (j !== 'cift' || O.i > 9) && (j !== 'yari' || acik().length === 4);
@@ -226,14 +226,19 @@ function sakla(){
   const d = yerel.get('mil.oyun', null);
   if (O.asama === 'bitti'){ if (d?.no === O.no) yerel.sil('mil.oyun'); return; }
   if (baskaYerdeBitti() || (d && ((d.no && d.no !== O.no) || ilerlemis(d)))) return;
+  if (O.durdu && d?.no === O.no) return;      // duran oyun değişmez; yazarsa öteki sekmede oynananı durdurur
   O.surum++; yerel.set('mil.oyun', O);
 }
 function tazele(){      // sürdürmeden önce: öteki sekme ne yaptı?
   const d = yerel.get('mil.oyun', null);
   if (baskaYerdeBitti()) O = yeni(); else if (ilerlemis(d)) geriAl(d);
 }
+function bekleyen(){      // öteki sekmede süren başka oyun: üzerine yenisi başlatılmadan önce “Devam et” ile gösterilir
+  const d = yerel.get('mil.oyun', null); return saglam(d) && !d.son && d.no && d.no !== O.no && !bitenler().includes(d.no) ? d : null;
+}
 addEventListener('storage', e => {
   if (e.key === 'mil.biten' && baskaYerdeBitti()){ O = yeni(); secimde = false; if (Ekran.simdi === 'milyoner') ciz(); }
+  else if (e.key === 'mil.oyun' && O.asama === 'giris' && !bekle && Ekran.simdi === 'milyoner' && bekleyen()) Ekran.oyun.milyoner.gir();
   else if (e.key === 'mil.oyun' && akiyor() && !O.durdu && ilerlemis(yerel.get('mil.oyun', null))) dur(true);
 });
 /* Oyun ekranının parçaları bir kez kurulur, sonra yalnızca değişen yerlere dokunulur */
@@ -360,7 +365,7 @@ Emin olmadığın ayrıntıyı yazma. Oyundaki cevabın yanlış olduğunu düş
 $('m-basla').onclick = () => basla('karisik'); $('m-cikmis').onclick = () => basla('cikmis'); $('m-surdur').onclick = () => { secimde = false; tazele(); O.durdu = false; ciz(); };
 $('m-ana').onclick = $('m-cikis').onclick = () => { const e = Ekran.oyun.milyoner; e.cik(); e.gir(); scrollTo(0, 0); };
 $('m-csifirla').onclick = () => { C.sifirla(); ciz(); };
-$('m-yine').onclick = () => { if (O.mod === 'cikmis' && !cikan(0).length){ O = yeni(); ciz(); scrollTo(0, 0); } else basla(O.mod); }; $('m-sifirla').onclick = () => { M.sifirla(); ciz(); };
+$('m-yine').onclick = () => { if (bekleyen()) $('m-ana').click(); else if (O.mod === 'cikmis' && !cikan(0).length){ O = yeni(); ciz(); scrollTo(0, 0); } else basla(O.mod); }; $('m-sifirla').onclick = () => { M.sifirla(); ciz(); };
 $('m-siklar').onclick = e => { const b = e.target.closest('button'); if (b && !erken()) isaretle(+b.dataset.k); };
 const DUGME = {'m-ileri':ileri, 'm-evet':onayla, 'm-degis'(){ O.sec = null; ciz(); }, 'm-cek'(){ if (cekilebilir()){ O.cekil = true; ciz(); } }, 'm-cik'(){ O.sec = null; bitir('cekil', kazanc(O.i)); }, 'm-kal'(){ O.cekil = false; ciz(); }};
 $('m-alt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || O.durdu || erken()) return; b.dataset.j ? joker(b.dataset.j) : DUGME[b.id]?.(); });
@@ -393,5 +398,5 @@ function geriAl(d){
   O = {...yeni(), ...d, secAn:0}; if (!O.no) O.no = 'eski' + O.soru.id; if (O.asama === 'oku') O.asama = 'sor'; if (O.dost.length !== 3 || !O.dost.every(n => DOST[n])) O.dost = [0, 1, 2]; if (O.tel && O.tel.kim !== null && !DOST[O.tel.kim]) O.tel = null; if (akiyor()) O.durdu = true;
 }
 geriAl(yerel.get('mil.oyun', null));
-Ekran.ekle('milyoner', {ciz, gir(){ secimde = suruyor(); ciz(); }, cik(){ if (O.asama === 'bitti') O = yeni(); else if (!secimde && akiyor()) dur(true); }, durum: () => O, yukle: geriAl});
+Ekran.ekle('milyoner', {ciz, gir(){ if (!suruyor() && bekleyen()) geriAl(bekleyen()); secimde = suruyor(); ciz(); }, cik(){ if (O.asama === 'bitti') O = yeni(); else if (!secimde && akiyor()) dur(true); }, durum: () => O, yukle: geriAl});
 }

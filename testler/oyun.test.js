@@ -99,6 +99,14 @@ describe('oyun', {concurrency: 4}, () => {
     const q = await sayfa(c); await basla(q); await atla(q, 3); const no = await durum(q, 'return O.no'); await q.close({runBeforeUnload: false}); await ciz(p); await p.reload();
     assert.ok(await p.isVisible('#m-surdur')); assert.strictEqual(await durum(p, 'return O.no'), no);
   });
+  for (const dugme of ['#m-yine', '#m-ana']) dene(`öteki sekmede oyun sürerken ${dugme} onu bitirmez`, async (p, c) => {
+    await basla(p); await cevapla(p, false); await sonuc(p); await p.click('#m-ileri'); const q = await sayfa(c); await basla(q); await atla(q, 4);
+    await p.click(dugme); assert.ok(await p.isVisible('#m-surdur')); assert.strictEqual(await durum(q, 'return O.i'), 4);
+    await p.click('#m-surdur'); assert.strictEqual(await durum(p, 'return O.i'), 4);
+  });
+  dene('girişteki sekme, ötekinde başlayan oyunu gösterir', async (p, c) => {
+    const q = await sayfa(c); await basla(q); await p.waitForSelector('#m-surdur:not([hidden])'); await cevapla(q, false); await sonuc(q); await p.waitForSelector('#m-surdur', {state: 'hidden'});
+  });
   dene('ilerleyen sekmeyi geride kalan ezmez', async (p, c) => {
     await basla(p); await atla(p, 2); const q = await sayfa(c); await q.click('#m-surdur'); await atla(q, 5);
     await p.waitForSelector('#m-dur:not([hidden])'); await p.click('#m-devam'); assert.strictEqual(await durum(p, 'return O.i'), 5);
@@ -131,14 +139,14 @@ describe('oyun', {concurrency: 4}, () => {
     await p.evaluate(d => { addEventListener('pagehide', () => localStorage.setItem('mil.oyun', JSON.stringify(d))); }, d);
     await p.reload(); await p.click('#m-surdur'); await p.click('[data-j=tel]'); assert.strictEqual(await p.locator('.dost').count(), 3);
   });
-  for (const [en, boy] of [[320, 568], [375, 667], [390, 844], [844, 390], [768, 1024], [1366, 768], [1920, 1080]]) for (const yazi of ['normal', 'buyuk'])
+  for (const [en, boy] of [[320, 568], [375, 667], [390, 844], [393, 852], [844, 390], [768, 1024], [1366, 768], [1920, 1080]]) for (const yazi of ['normal', 'buyuk'])
     dene(`ekrana sığar: ${en}x${boy}, ${yazi} yazı`, async p => {
       await basla(p); assert.deepStrictEqual(await tasma(p), [0, 0]);
       // En uzun soru ve en uzun şıklar, en uzun ödülle birlikte
       await p.evaluate(() => { const o = Ekran.oyun.milyoner.durum(), h = CIKMIS.trim().split('\n').map(l => l.split('|')), uzun = (a, f) => a.reduce((x, y) => f(y) > f(x) ? y : x);
         o.i = 14; o.soru = {...o.soru, s: uzun(h, q => q[3].length)[3], sik: uzun(h, q => q.slice(4).join('').length).slice(4)}; Ekran.oyun.milyoner.ciz(); });
       await p.waitForTimeout(100); assert.deepStrictEqual(await tasma(p), [0, 0]);
-      const kutu = await p.evaluate(() => { const s = document.createRange(); s.selectNodeContents(document.getElementById('m-odul')); return [s.getBoundingClientRect().right, document.getElementById('m-sure').getBoundingClientRect().left]; });
-      assert.ok(kutu[0] <= kutu[1], `ödül yazısı sayaca giriyor: ${kutu}`);
+      const kutu = await p.evaluate(() => { return [document.getElementById('m-odul').parentNode.getBoundingClientRect().right, document.getElementById('m-sure').getBoundingClientRect().left]; });
+      assert.ok(kutu[0] <= kutu[1], `ödül kutusu sayaca giriyor: ${kutu}`);
     }, {en, boy, kayit: {ayar: {yazi}}});
 });
